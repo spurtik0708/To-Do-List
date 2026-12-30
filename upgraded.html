@@ -1,10 +1,52 @@
-<!doctype html><title>To-Do Advanced</title><style>body{font-family:Inter,system-ui;background:radial-gradient(700px 400px at 50% 0,#34d39933,transparent),#0f172a;color:#fff;min-height:100vh;max-width:700px;margin:auto;padding:24px}button{background:#34d399;border:0;padding:10px 16px;border-radius:999px;font-weight:800;cursor:pointer}input,select{padding:10px;border-radius:10px}</style>
-<h1>To-Do Advanced</h1><input id=t placeholder="Task"> <input id=dt type=date>
-<select id=p><option>High</option><option>Medium</option><option>Low</option></select><button onclick="add()">Add</button>
-<p><button onclick="f='all';draw()">All</button> <button onclick="f='open';draw()">Open</button> <button onclick="f='done';draw()">Done</button></p><ul id=list></ul>
-<script>let tasks=JSON.parse(localStorage.tasks||'[]'),f='all';
-function save(){localStorage.tasks=JSON.stringify(tasks)}
-function add(){if(!t.value)return;tasks.push({t:t.value,d:dt.value,p:p.value,done:false});t.value='';save();draw()}
-function draw(){list.innerHTML=tasks.map((x,i)=>({x,i})).filter(({x})=>f=='all'||(f=='done')==x.done)
-.map(({x,i})=>`<li><input type=checkbox ${x.done?'checked':''} onchange="tasks[${i}].done=!tasks[${i}].done;save();draw()"> ${x.t} [${x.p}] ${x.d} <button onclick="tasks.splice(${i},1);save();draw()">Delete</button></li>`).join('')}
-draw()</script>
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>To-Do — Professional Edition</title><style>
+*{box-sizing:border-box}body{margin:0;font-family:Inter,system-ui,sans-serif;background:radial-gradient(900px 500px at 15% 0,#34d39933,transparent),radial-gradient(700px 500px at 90% 15%,#0ea5e933,transparent),#070b14;color:#f8fafc;min-height:100vh}
+.wrap{max-width:980px;margin:auto;padding:32px 20px 52px}.badge{background:#34d399;color:#052e22;font-weight:900;padding:6px 14px;border-radius:999px;letter-spacing:.12em;font-size:12px}
+h1{font-size:clamp(52px,10vw,92px);margin:16px 0 8px;letter-spacing:-.05em}h1 span{color:#34d399}.sub{color:#cbd5e1;font-size:18px}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:26px 0}.stat,.panel{background:linear-gradient(160deg,#121c2e,#0c1424);border:1px solid #234034;border-radius:20px;padding:18px;box-shadow:0 18px 45px #0007}
+.stat b{font-size:34px;display:block}.stat span{color:#94a3b8;text-transform:uppercase;letter-spacing:.12em;font-size:11px;font-weight:800}
+.bar{height:12px;background:#1e293b;border-radius:999px;overflow:hidden;margin:12px 0 24px}.bar i{display:block;height:100%;background:linear-gradient(90deg,#34d399,#22d3ee);transition:width .3s}
+.form{display:grid;grid-template-columns:1fr 170px 140px auto;gap:10px}input,select{padding:14px;border-radius:14px;border:1px solid #334155;background:#0f172a;color:#fff;font:inherit}
+button{background:#34d399;color:#052e22;border:0;padding:13px 20px;border-radius:999px;font-weight:900;cursor:pointer}button.secondary{background:#1e293b;color:#fff;border:1px solid #334155}button.active{background:#f8fafc;color:#052e22}
+.tools{display:flex;gap:10px;flex-wrap:wrap;margin:20px 0}.tools input{flex:1;min-width:200px}
+.task{display:flex;gap:14px;align-items:center;background:linear-gradient(160deg,#121c2e,#0c1424);border:1px solid #234034;border-radius:18px;padding:16px;margin:12px 0}
+.task.done{opacity:.55}.task.done .title{text-decoration:line-through}.title{font-weight:800;font-size:18px}.meta{color:#94a3b8;margin-top:4px}
+.chip{font-size:11px;font-weight:900;letter-spacing:.08em;padding:4px 10px;border-radius:999px}.High{background:#7f1d1d;color:#fecaca}.Medium{background:#713f12;color:#fde68a}.Low{background:#164e63;color:#a5f3fc}
+.check{width:26px;height:26px;accent-color:#34d399}.grow{flex:1}.empty{text-align:center;color:#94a3b8;padding:42px}
+@media(max-width:760px){.stats{grid-template-columns:repeat(2,1fr)}.form{grid-template-columns:1fr}}
+</style></head><body><main class="wrap">
+<span class="badge">PRODUCTIVITY</span><h1>To-Do <span>List</span></h1>
+<p class="sub">Plan the day. Prioritise what matters. Finish strong.</p>
+<section class="stats"><div class="stat"><b id="sTotal">0</b><span>Total</span></div>
+<div class="stat"><b id="sOpen">0</b><span>Open</span></div><div class="stat"><b id="sDone">0</b><span>Done</span></div>
+<div class="stat"><b id="sPct">0%</b><span>Progress</span></div></section>
+<div class="bar"><i id="bar" style="width:0%"></i></div>
+<section class="panel"><div class="form">
+<input id="title" placeholder="Add a task… e.g. Finish portfolio update">
+<input id="due" type="date"><select id="priority"><option>High</option><option selected>Medium</option><option>Low</option></select>
+<button id="addBtn">Add Task</button></div><p id="msg"></p></section>
+<div class="tools"><input id="search" placeholder="Search tasks">
+<button class="filter active" data-f="all">All</button><button class="filter secondary" data-f="open">Open</button>
+<button class="filter secondary" data-f="done">Done</button><button class="secondary" id="clearBtn">Clear done</button></div>
+<div id="list"></div></main><script>
+let tasks=JSON.parse(localStorage.tasks2||'[]'),filter='all';const $=id=>document.getElementById(id);
+function save(){localStorage.tasks2=JSON.stringify(tasks)}
+function add(){let t=$('title').value.trim();if(!t){$('msg').textContent='Enter a task first.';return}
+tasks.unshift({t,d:$('due').value,p:$('priority').value,done:false,id:Date.now()});$('title').value='';$('msg').textContent='Task added ✓';save();draw()}
+function draw(){let done=tasks.filter(x=>x.done).length,pct=tasks.length?Math.round(done/tasks.length*100):0;
+$('sTotal').textContent=tasks.length;$('sOpen').textContent=tasks.length-done;$('sDone').textContent=done;$('sPct').textContent=pct+'%';$('bar').style.width=pct+'%';
+let q=$('search').value.toLowerCase(),today=new Date().toISOString().slice(0,10);
+let rows=tasks.filter(x=>(filter==='all'||(filter==='done')===x.done)&&x.t.toLowerCase().includes(q));
+$('list').innerHTML=rows.length?rows.map(x=>`<div class="task ${x.done?'done':''}">
+<input class="check" type="checkbox" ${x.done?'checked':''} onchange="toggle(${x.id})">
+<div class="grow"><div class="title">${x.t.replace(/</g,'&lt;')}</div>
+<div class="meta">${x.d?('Due '+x.d+(x.d<today&&!x.done?' · Overdue':'')):'No due date'}</div></div>
+<span class="chip ${x.p}">${x.p.toUpperCase()}</span><button class="secondary" onclick="removeTask(${x.id})">Delete</button></div>`).join('')
+:'<div class="panel empty">No tasks here. Add one above to get started.</div>'}
+function toggle(id){let x=tasks.find(x=>x.id===id);if(x)x.done=!x.done;save();draw()}
+function removeTask(id){tasks=tasks.filter(x=>x.id!==id);save();draw()}
+$('addBtn').addEventListener('click',add);$('title').addEventListener('keydown',e=>{if(e.key==='Enter')add()});
+$('search').addEventListener('input',draw);$('clearBtn').addEventListener('click',()=>{tasks=tasks.filter(x=>!x.done);save();draw()});
+document.querySelectorAll('.filter').forEach(b=>b.addEventListener('click',()=>{filter=b.dataset.f;
+document.querySelectorAll('.filter').forEach(x=>x.classList.toggle('active',x===b));draw()}));draw();
+</script></body></html>

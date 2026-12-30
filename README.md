@@ -6,13 +6,15 @@ Task manager with priorities and persistence.
 ![Author](https://img.shields.io/badge/author-Spurthik%20Gurram-blue)
 
 ## Live demo
-See portfolio: https://spurthik.onrender.com/
+Live: https://spurtik0708.github.io/To-Do-List/upgraded.html
+Portfolio: https://spurthik.onrender.com/
 
 ## Features
 - Due dates + priorities
 - All/Open/Done filters
 - localStorage persistence
-- Dark professional UI
+- Professional dark UI, progress stats
+- Search, overdue flags, clear done
 
 ## Tech stack
 JavaScript · HTML · CSS
