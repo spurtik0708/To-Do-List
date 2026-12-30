@@ -1,9 +1,33 @@
 # To-Do List App
-Dynamic tasks with due dates, priorities, completion and delete.
-Stack: HTML/CSS/JavaScript. Run: open index.html.
-Author: Spurthik Gurram · https://spurthik.onrender.com/
+
+Task manager with priorities and persistence.
+
+![Status](https://img.shields.io/badge/status-live-brightgreen)
+![Author](https://img.shields.io/badge/author-Spurthik%20Gurram-blue)
+
+## Live demo
+See portfolio: https://spurthik.onrender.com/
 
 ## Features
-- Original + upgraded.html: due dates, priorities, filters, localStorage persistence
-## Run
-Open index.html or upgraded.html
+- Due dates + priorities
+- All/Open/Done filters
+- localStorage persistence
+- Dark professional UI
+
+## Tech stack
+JavaScript · HTML · CSS
+
+## How to run
+Open `upgraded.html`.
+
+## Project structure
+- Original implementation preserved
+- `upgraded.html` / helper module: advanced version with new features
+- `README.md`: this documentation
+
+## Limitations
+Local browser storage only, no sync.
+
+## Author
+Spurthik Gurram — Data Analytics & Automation, PwC India.
+Portfolio: https://spurthik.onrender.com/ · GitHub: https://github.com/spurtik0708
